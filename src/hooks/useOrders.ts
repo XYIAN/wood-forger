@@ -1,12 +1,14 @@
 'use client';
 
-import { useState } from 'react';
-import type { Order } from '@/types/order';
+import { useSyncExternalStore } from 'react';
+import type { Order, OrderItem } from '@/types/order';
 import { v4 as uuidv4 } from 'uuid';
+import { createPersistentStore } from '@/lib/persistentStore';
+import { inventoryStore } from './useInventory';
 
 const sampleOrders: Order[] = [
   {
-    id: uuidv4(),
+    id: 'sample-order-sarah-johnson',
     customer: 'Sarah Johnson',
     items: [],
     total: 85,
@@ -15,7 +17,7 @@ const sampleOrders: Order[] = [
     notes: 'Custom engraving requested on the cutting board. Will pick up on Saturday.',
   },
   {
-    id: uuidv4(),
+    id: 'sample-order-mike-chen',
     customer: 'Mike Chen',
     items: [],
     total: 120,
@@ -24,7 +26,7 @@ const sampleOrders: Order[] = [
     notes: 'Shipped via UPS. Customer very happy with the quality.',
   },
   {
-    id: uuidv4(),
+    id: 'sample-order-lisa-rodriguez',
     customer: 'Lisa Rodriguez',
     items: [],
     total: 65,
@@ -33,7 +35,7 @@ const sampleOrders: Order[] = [
     notes: 'Local pickup. Cash payment received.',
   },
   {
-    id: uuidv4(),
+    id: 'sample-order-david-thompson',
     customer: 'David Thompson',
     items: [],
     total: 95,
@@ -42,7 +44,7 @@ const sampleOrders: Order[] = [
     notes: 'Requested natural finish, no stains. Will call when ready.',
   },
   {
-    id: uuidv4(),
+    id: 'sample-order-emily-wilson',
     customer: 'Emily Wilson',
     items: [],
     total: 150,
@@ -51,7 +53,7 @@ const sampleOrders: Order[] = [
     notes: 'Wedding gift for friends. Shipped to California.',
   },
   {
-    id: uuidv4(),
+    id: 'sample-order-robert-davis',
     customer: 'Robert Davis',
     items: [],
     total: 75,
@@ -61,24 +63,47 @@ const sampleOrders: Order[] = [
   },
 ];
 
+export const ordersStore = createPersistentStore<Order>('orders', sampleOrders);
+
+/** Takes each line item's quantity out of inventory stock, never below zero. */
+function deductStock(items: OrderItem[]) {
+  if (items.length === 0) return;
+  inventoryStore.set(prev =>
+    prev.map(stockItem => {
+      const ordered = items
+        .filter(line => line.item.id === stockItem.id)
+        .reduce((sum, line) => sum + line.quantity, 0);
+      if (ordered <= 0) return stockItem;
+      return { ...stockItem, quantity: Math.max(0, stockItem.quantity - ordered) };
+    })
+  );
+}
+
 export function useOrders() {
-  const [orders, setOrders] = useState<Order[]>(sampleOrders);
+  const orders = useSyncExternalStore(
+    ordersStore.subscribe,
+    ordersStore.getSnapshot,
+    ordersStore.getServerSnapshot
+  );
 
   function addOrder(order: Omit<Order, 'id'>) {
     const newOrder = { ...order, id: uuidv4() };
-    setOrders(prev => [...prev, newOrder]);
+    ordersStore.set(prev => [...prev, newOrder]);
+    deductStock(newOrder.items);
   }
 
   function updateOrder(id: string, updates: Partial<Order>) {
-    setOrders(prev => prev.map(order => (order.id === id ? { ...order, ...updates } : order)));
+    ordersStore.set(prev =>
+      prev.map(order => (order.id === id ? { ...order, ...updates } : order))
+    );
   }
 
   function deleteOrder(id: string) {
-    setOrders(prev => prev.filter(order => order.id !== id));
+    ordersStore.set(prev => prev.filter(order => order.id !== id));
   }
 
   function processOrder(id: string) {
-    setOrders(prev =>
+    ordersStore.set(prev =>
       prev.map(order => (order.id === id ? { ...order, status: 'completed' } : order))
     );
   }
