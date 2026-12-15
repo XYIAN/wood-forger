@@ -96,3 +96,7 @@ stored data is applied after hydration.
 ## Deployment
 
 The live demo is a Netlify site that builds the `main` branch (`netlify.toml` pins Node 26).
+
+## License
+
+[MIT](LICENSE)
