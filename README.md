@@ -1,5 +1,7 @@
 # Wood Forger
 
+[![CI](https://github.com/XYIAN/wood-forger/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/XYIAN/wood-forger/actions/workflows/ci.yml)
+
 A glossy, mobile-first woodworking inventory & project tracker.
 
 ## Features

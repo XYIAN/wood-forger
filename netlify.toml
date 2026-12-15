@@ -1,0 +1,3 @@
+# Build command and publish directory stay as configured for the site (Next.js runtime defaults).
+[build.environment]
+  NODE_VERSION = "26"
