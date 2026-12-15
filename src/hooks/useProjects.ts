@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import type { Project } from '@/types/project';
 import { v4 as uuidv4 } from 'uuid';
+import { createPersistentStore } from '@/lib/persistentStore';
 
 const sampleProjects: Project[] = [
   {
-    id: uuidv4(),
+    id: 'sample-project-oak-dining-table',
     title: 'Oak Dining Table',
     description: 'Rustic farmhouse dining table with breadboard ends and turned legs',
     materials: [],
@@ -21,7 +22,7 @@ const sampleProjects: Project[] = [
     dateCompleted: '2024-01-25',
   },
   {
-    id: uuidv4(),
+    id: 'sample-project-walnut-coffee-table',
     title: 'Walnut Coffee Table',
     description: 'Modern coffee table with hairpin legs and floating top design',
     materials: [],
@@ -35,7 +36,7 @@ const sampleProjects: Project[] = [
     dateCompleted: '2024-02-08',
   },
   {
-    id: uuidv4(),
+    id: 'sample-project-cherry-cutting-board',
     title: 'Cherry Cutting Board',
     description: 'End-grain cutting board with juice groove and rounded edges',
     materials: [],
@@ -47,7 +48,7 @@ const sampleProjects: Project[] = [
     dateStarted: '2024-02-10',
   },
   {
-    id: uuidv4(),
+    id: 'sample-project-maple-bookcase',
     title: 'Maple Bookcase',
     description: 'Traditional bookcase with adjustable shelves and crown molding',
     materials: [],
@@ -62,7 +63,7 @@ const sampleProjects: Project[] = [
     dateCompleted: '2024-02-05',
   },
   {
-    id: uuidv4(),
+    id: 'sample-project-mahogany-jewelry-box',
     title: 'Mahogany Jewelry Box',
     description: 'Handcrafted jewelry box with velvet lining and hidden compartments',
     materials: [],
@@ -73,7 +74,7 @@ const sampleProjects: Project[] = [
     dateStarted: '2024-02-12',
   },
   {
-    id: uuidv4(),
+    id: 'sample-project-pine-workbench',
     title: 'Pine Workbench',
     description: 'Heavy-duty workbench with vise and tool storage',
     materials: [],
@@ -88,26 +89,32 @@ const sampleProjects: Project[] = [
   },
 ];
 
+export const projectsStore = createPersistentStore<Project>('projects', sampleProjects);
+
 export function useProjects() {
-  const [projects, setProjects] = useState<Project[]>(sampleProjects);
+  const projects = useSyncExternalStore(
+    projectsStore.subscribe,
+    projectsStore.getSnapshot,
+    projectsStore.getServerSnapshot
+  );
 
   function addProject(project: Omit<Project, 'id'>) {
     const newProject = { ...project, id: uuidv4() };
-    setProjects(prev => [...prev, newProject]);
+    projectsStore.set(prev => [...prev, newProject]);
   }
 
   function updateProject(id: string, updates: Partial<Project>) {
-    setProjects(prev =>
+    projectsStore.set(prev =>
       prev.map(project => (project.id === id ? { ...project, ...updates } : project))
     );
   }
 
   function deleteProject(id: string) {
-    setProjects(prev => prev.filter(project => project.id !== id));
+    projectsStore.set(prev => prev.filter(project => project.id !== id));
   }
 
   function completeProject(id: string, soldPrice: number) {
-    setProjects(prev =>
+    projectsStore.set(prev =>
       prev.map(project => {
         if (project.id === id) {
           const profit = soldPrice - project.cost;

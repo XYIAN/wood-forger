@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import type { InventoryItem, WoodSpecies } from '@/types/inventory';
 import { v4 as uuidv4 } from 'uuid';
+import { createPersistentStore } from '@/lib/persistentStore';
 
 const sampleSpecies: WoodSpecies[] = [
   { id: 'oak', name: 'Oak', color: '#bfa76f' },
@@ -17,7 +18,7 @@ const sampleSpecies: WoodSpecies[] = [
 
 const sampleInventory: InventoryItem[] = [
   {
-    id: uuidv4(),
+    id: 'sample-inventory-oak',
     species: sampleSpecies[0], // Oak
     dimensions: '2x4x8ft',
     quantity: 12,
@@ -27,7 +28,7 @@ const sampleInventory: InventoryItem[] = [
     imageUrl: '',
   },
   {
-    id: uuidv4(),
+    id: 'sample-inventory-walnut',
     species: sampleSpecies[1], // Walnut
     dimensions: '1x6x6ft',
     quantity: 5,
@@ -37,7 +38,7 @@ const sampleInventory: InventoryItem[] = [
     imageUrl: '',
   },
   {
-    id: uuidv4(),
+    id: 'sample-inventory-maple',
     species: sampleSpecies[2], // Maple
     dimensions: '1x8x4ft',
     quantity: 8,
@@ -47,7 +48,7 @@ const sampleInventory: InventoryItem[] = [
     imageUrl: '',
   },
   {
-    id: uuidv4(),
+    id: 'sample-inventory-cherry',
     species: sampleSpecies[3], // Cherry
     dimensions: '2x6x8ft',
     quantity: 6,
@@ -57,7 +58,7 @@ const sampleInventory: InventoryItem[] = [
     imageUrl: '',
   },
   {
-    id: uuidv4(),
+    id: 'sample-inventory-mahogany',
     species: sampleSpecies[4], // Mahogany
     dimensions: '1x4x10ft',
     quantity: 3,
@@ -67,7 +68,7 @@ const sampleInventory: InventoryItem[] = [
     imageUrl: '',
   },
   {
-    id: uuidv4(),
+    id: 'sample-inventory-pine',
     species: sampleSpecies[5], // Pine
     dimensions: '2x4x12ft',
     quantity: 20,
@@ -78,20 +79,26 @@ const sampleInventory: InventoryItem[] = [
   },
 ];
 
+export const inventoryStore = createPersistentStore<InventoryItem>('inventory', sampleInventory);
+
 export function useInventory() {
-  const [inventory, setInventory] = useState<InventoryItem[]>(sampleInventory);
+  const inventory = useSyncExternalStore(
+    inventoryStore.subscribe,
+    inventoryStore.getSnapshot,
+    inventoryStore.getServerSnapshot
+  );
 
   function addItem(item: Omit<InventoryItem, 'id'>) {
     const newItem = { ...item, id: uuidv4() };
-    setInventory(prev => [...prev, newItem]);
+    inventoryStore.set(prev => [...prev, newItem]);
   }
 
   function updateItem(id: string, updates: Partial<InventoryItem>) {
-    setInventory(prev => prev.map(item => (item.id === id ? { ...item, ...updates } : item)));
+    inventoryStore.set(prev => prev.map(item => (item.id === id ? { ...item, ...updates } : item)));
   }
 
   function deleteItem(id: string) {
-    setInventory(prev => prev.filter(item => item.id !== id));
+    inventoryStore.set(prev => prev.filter(item => item.id !== id));
   }
 
   return {
