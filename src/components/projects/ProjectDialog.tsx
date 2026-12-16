@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { InputNumber } from 'primereact/inputnumber';
@@ -16,41 +16,48 @@ interface ProjectDialogProps {
   mode: 'add' | 'edit';
 }
 
-export function ProjectDialog({ visible, onHide, project, mode }: ProjectDialogProps) {
-  const { addProject, updateProject } = useProjects();
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    timeSpent: 0,
-    cost: 0,
-    soldPrice: 0,
-    notes: '',
-    completed: false,
-  });
+const emptyForm = {
+  title: '',
+  description: '',
+  timeSpent: 0,
+  cost: 0,
+  soldPrice: 0,
+  notes: '',
+  completed: false,
+};
 
-  useEffect(() => {
-    if (project && mode === 'edit') {
-      setFormData({
-        title: project.title,
-        description: project.description,
-        timeSpent: project.timeSpent,
-        cost: project.cost,
-        soldPrice: project.soldPrice || 0,
-        notes: project.notes || '',
-        completed: project.completed,
-      });
-    } else {
-      setFormData({
-        title: '',
-        description: '',
-        timeSpent: 0,
-        cost: 0,
-        soldPrice: 0,
-        notes: '',
-        completed: false,
-      });
-    }
-  }, [project, mode, visible]);
+function initialForm(project: Project | undefined, mode: 'add' | 'edit') {
+  if (project && mode === 'edit') {
+    return {
+      title: project.title,
+      description: project.description,
+      timeSpent: project.timeSpent,
+      cost: project.cost,
+      soldPrice: project.soldPrice || 0,
+      notes: project.notes || '',
+      completed: project.completed,
+    };
+  }
+  return emptyForm;
+}
+
+/**
+ * The form state starts from the props when the body mounts. The wrapper below gives the body a
+ * new key every time the dialog opens or the edited project changes, so no effect has to reset it.
+ */
+export function ProjectDialog(props: ProjectDialogProps) {
+  const { visible, mode, project } = props;
+  return (
+    <ProjectDialogBody
+      key={visible ? `${mode}:${project?.id ?? 'new'}` : 'closed'}
+      {...props}
+    />
+  );
+}
+
+function ProjectDialogBody({ visible, onHide, project, mode }: ProjectDialogProps) {
+  const { addProject, updateProject } = useProjects();
+  const [formData, setFormData] = useState(() => initialForm(project, mode));
 
   const handleSubmit = () => {
     if (!formData.title || !formData.description || formData.timeSpent <= 0 || formData.cost <= 0) {
