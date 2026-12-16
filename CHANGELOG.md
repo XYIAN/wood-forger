@@ -6,7 +6,8 @@
 
 - Data is saved to the browser's localStorage (versioned keys) and survives a reload; a "Reset sample data" button in the footer restores the sample data
 - Vitest + Testing Library tests for the store, the three hooks and the footer; GitHub Actions CI (lint, typecheck, test, build); Dependabot
-- Orders deduct their line items from inventory stock in the order hook (no screen creates such an order yet)
+- Orders: an Add Order dialog (customer, optional wood from inventory, total, notes), View Details, and Delete (with confirmation); an order's wood is taken out of inventory stock
+- Mobile navigation menu (the phone-width menu button now opens the page links)
 
 ### Changed
 
@@ -16,8 +17,9 @@
 
 ### Removed
 
-- Unused dependencies `animejs`, `chart.js` and `react-chartjs-2` (the 1.0.0 entry below lists Anime.js and Chart.js, but neither was ever imported; the dashboard chart is still a placeholder)
+- Unused dependencies `animejs`, `chart.js` and `react-chartjs-2` (the 1.0.0 entry below lists Anime.js and Chart.js, but neither was ever imported)
 - The create-next-app SVGs in `public/` and the root `sitemap.xml`, which Next never served; `src/app/sitemap.ts` now serves `/sitemap.xml` for the Netlify origin
+- The dashboard's "Profit Over Time" placeholder card ("coming soon")
 
 ### Fixed
 

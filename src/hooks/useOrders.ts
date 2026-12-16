@@ -79,6 +79,27 @@ function deductStock(items: OrderItem[]) {
   );
 }
 
+/** Puts a cancelled or pending order's line items back into inventory stock. */
+function restoreStock(items: OrderItem[]) {
+  if (items.length === 0) return;
+  inventoryStore.set(prev =>
+    prev.map(stockItem => {
+      const returned = items
+        .filter(line => line.item.id === stockItem.id)
+        .reduce((sum, line) => sum + line.quantity, 0);
+      return returned > 0 ? { ...stockItem, quantity: stockItem.quantity + returned } : stockItem;
+    })
+  );
+}
+
+/** Newest order first: by date, and for the same date the one added last. */
+export function newestFirst(orders: Order[]): Order[] {
+  return orders
+    .map((order, index) => ({ order, index }))
+    .sort((a, b) => b.order.date.localeCompare(a.order.date) || b.index - a.index)
+    .map(entry => entry.order);
+}
+
 export function useOrders() {
   const orders = useSyncExternalStore(
     ordersStore.subscribe,
@@ -98,8 +119,12 @@ export function useOrders() {
     );
   }
 
+  /** A pending or cancelled order gives its wood back; a completed order was fulfilled, so it does not. */
   function deleteOrder(id: string) {
-    ordersStore.set(prev => prev.filter(order => order.id !== id));
+    const order = ordersStore.getSnapshot().find(o => o.id === id);
+    if (!order) return;
+    ordersStore.set(prev => prev.filter(o => o.id !== id));
+    if (order.status !== 'completed') restoreStock(order.items);
   }
 
   function processOrder(id: string) {

@@ -4,7 +4,8 @@ import React from 'react';
 import { Card } from 'primereact/card';
 import { useInventory } from '@/hooks/useInventory';
 import { useProjects } from '@/hooks/useProjects';
-import { useOrders } from '@/hooks/useOrders';
+import { newestFirst, useOrders } from '@/hooks/useOrders';
+import { formatMoney } from '@/utils';
 
 export function DashboardOverview() {
   const { inventory } = useInventory();
@@ -87,7 +88,7 @@ export function DashboardOverview() {
             Recent Orders
           </h3>
           <div className="space-y-4">
-            {orders.slice(0, 3).map(order => (
+            {newestFirst(orders).slice(0, 3).map(order => (
               <div
                 key={order.id}
                 className="flex justify-between items-center p-4 bg-white/5 rounded-lg border border-white/10 hover:bg-white/10 transition-all duration-200"
@@ -100,7 +101,7 @@ export function DashboardOverview() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-amber-100 font-medium">${order.total}</div>
+                  <div className="text-amber-100 font-medium">{formatMoney(order.total)}</div>
                   <div
                     className={`text-sm font-semibold ${
                       order.status === 'completed' ? 'text-green-400' : 'text-yellow-400'
@@ -114,20 +115,6 @@ export function DashboardOverview() {
           </div>
         </Card>
       </div>
-
-      {/* Chart Placeholder */}
-      <Card className="bg-white/10 backdrop-blur-lg border-none shadow-2xl border border-white/20">
-        <h3 className="text-xl font-semibold text-amber-200 mb-6 flex items-center gap-2">
-          <i className="pi pi-chart-line text-green-400"></i>
-          Profit Over Time
-        </h3>
-        <div className="h-64 flex items-center justify-center text-amber-100/50 bg-white/5 rounded-lg border border-white/10">
-          <div className="text-center">
-            <i className="pi pi-chart-bar text-4xl mb-2"></i>
-            <div>Chart.js integration coming soon...</div>
-          </div>
-        </div>
-      </Card>
     </div>
   );
 }

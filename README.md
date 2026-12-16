@@ -23,7 +23,7 @@ Screenshots are of a local production build with the sample data, in the dark co
   location. Add, edit and delete items.
 - **Projects** (`/projects`): a log of projects with hours, material cost, sold price and profit. Add,
   edit, delete, and mark a project complete with its sold price (profit = sold price - cost).
-- **Orders** (`/orders`): a list of orders with status. A pending order can be marked as processed.
+- **Orders** (`/orders`): a list of orders with status. Add an order (customer, optional wood from inventory, total, notes; the wood is taken out of stock), view its details, mark a pending order as processed, or delete it.
 - **Dashboard** (`/dashboard`): total stock, inventory value, completed projects, total profit, and
   the most recent projects and orders.
 
@@ -36,12 +36,8 @@ starts with sample data; **Reset sample data** in the page footer puts it back.
 
 ### Not built yet
 
-- Orders cannot be created, viewed in detail or deleted from the UI, and the phone-width menu button
-  does not open a menu
-  ([#9](https://github.com/XYIAN/wood-forger/issues/9)). The order hook already deducts stock for an
-  order's line items, but no screen creates such an order yet.
-- The dashboard's "Profit Over Time" chart is a placeholder. The unused `chart.js` and `animejs`
-  packages were removed, so a chart would need to add its library back.
+- There is no chart on the dashboard (the placeholder card was removed). The unused `chart.js` and
+  `animejs` packages were removed, so a chart would need to add its library back.
 
 ## Stack
 
