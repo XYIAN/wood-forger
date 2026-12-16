@@ -69,7 +69,7 @@ export function InventoryTable() {
             body={row => (
               <span className="flex items-center gap-3">
                 <span
-                  className="w-4 h-4 rounded-full shadow-lg"
+                  className="w-4 h-4 shrink-0 rounded-full shadow-lg"
                   style={{ background: row.species.color }}
                 />
                 <span className="font-medium text-amber-100">{row.species.name}</span>
