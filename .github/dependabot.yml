@@ -17,6 +17,11 @@ updates:
       # PrimeReact 11 / PrimeIcons 8 are commercially licensed; 10.9.x / 7.0.0 are the last MIT releases.
       - dependency-name: primereact
         versions: ['>=11']
+      # PrimeFlex 4 writes its colour utilities (text-green-400, text-primary, surface-*, ...) against
+      # --p-* CSS variables that no PrimeReact 10.9 theme defines, so on PrimeReact 10.9 they resolve to
+      # nothing and those classes silently lose their colour. Stay on 3.x while PrimeReact is 10.9.
+      - dependency-name: primeflex
+        versions: ['>=4']
       - dependency-name: primeicons
         versions: ['>=8']
   - package-ecosystem: github-actions
