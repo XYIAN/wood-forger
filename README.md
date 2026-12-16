@@ -40,8 +40,8 @@ starts with sample data; **Reset sample data** in the page footer puts it back.
   does not open a menu
   ([#9](https://github.com/XYIAN/wood-forger/issues/9)). The order hook already deducts stock for an
   order's line items, but no screen creates such an order yet.
-- The dashboard's "Profit Over Time" chart is a placeholder; `chart.js` and `animejs` are installed
-  but not used yet ([#11](https://github.com/XYIAN/wood-forger/issues/11)).
+- The dashboard's "Profit Over Time" chart is a placeholder. The unused `chart.js` and `animejs`
+  packages were removed, so a chart would need to add its library back.
 - In the light colour scheme the page background is white, which makes the amber text hard to read
   ([#10](https://github.com/XYIAN/wood-forger/issues/10)).
 
