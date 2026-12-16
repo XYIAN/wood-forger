@@ -14,6 +14,11 @@
 - PrimeReact 10.9.9 and PrimeIcons 7.0.0 pinned exactly; Tailwind CSS pinned to 4.1.x
 - README rewritten to describe what the app does today
 
+### Removed
+
+- Unused dependencies `animejs`, `chart.js` and `react-chartjs-2` (the 1.0.0 entry below lists Anime.js and Chart.js, but neither was ever imported; the dashboard chart is still a placeholder)
+- The create-next-app SVGs in `public/` and the root `sitemap.xml`, which Next never served; `src/app/sitemap.ts` now serves `/sitemap.xml` for the Netlify origin
+
 ### Fixed
 
 - Saving the Add/Edit dialog now updates the inventory table and project list (each component used to hold its own copy of the data)
@@ -60,6 +65,8 @@
 ---
 
 ## [1.0.0] - Complete Wood Forger Release
+
+> Correction (added later): charts, animations, filters, markdown notes and the "completion animation" listed below were planned but not built, and the sitemap was never served. See the Unreleased section.
 
 ### Added
 
