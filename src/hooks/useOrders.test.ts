@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { storageKey } from '@/lib/persistentStore';
 import type { Order } from '@/types/order';
 import { useInventory } from './useInventory';
-import { useOrders } from './useOrders';
+import { newestFirst, useOrders } from './useOrders';
 
 const stored = (name: string) => JSON.parse(window.localStorage.getItem(storageKey(name))!);
 const draft: Omit<Order, 'id'> = {
@@ -149,6 +149,51 @@ describe('useOrders', () => {
       act(() => orders.result.current.processOrder(added.id));
 
       expect(inventory.result.current.inventory[0].quantity).toBe(oak.quantity - 2);
+    });
+
+    it('deleting a pending order puts its wood back; deleting a completed one does not', () => {
+      const inventory = renderHook(() => useInventory());
+      const orders = renderHook(() => useOrders());
+      const oak = inventory.result.current.inventory[0];
+
+      act(() => orders.result.current.addOrder({ ...draft, items: [{ item: oak, quantity: 3 }] }));
+      expect(inventory.result.current.inventory[0].quantity).toBe(oak.quantity - 3);
+      const pending = orders.result.current.orders.at(-1)!;
+      act(() => orders.result.current.deleteOrder(pending.id));
+      expect(inventory.result.current.inventory[0].quantity).toBe(oak.quantity);
+
+      act(() => orders.result.current.addOrder({ ...draft, items: [{ item: oak, quantity: 3 }] }));
+      const done = orders.result.current.orders.at(-1)!;
+      act(() => orders.result.current.processOrder(done.id));
+      act(() => orders.result.current.deleteOrder(done.id));
+      expect(inventory.result.current.inventory[0].quantity).toBe(oak.quantity - 3);
+    });
+
+    it('deleting a cancelled order returns its wood too', () => {
+      const inventory = renderHook(() => useInventory());
+      const orders = renderHook(() => useOrders());
+      const oak = inventory.result.current.inventory[0];
+      act(() =>
+        orders.result.current.addOrder({
+          ...draft,
+          status: 'cancelled',
+          items: [{ item: oak, quantity: 2 }],
+        })
+      );
+      act(() => orders.result.current.deleteOrder(orders.result.current.orders.at(-1)!.id));
+      expect(inventory.result.current.inventory[0].quantity).toBe(oak.quantity);
+    });
+  });
+
+  describe('newestFirst', () => {
+    it('sorts by date, newest first, and the later-added order first on the same date', () => {
+      const make = (id: string, date: string): Order => ({ ...draft, id, date });
+      const sorted = newestFirst([
+        make('a', '2026-01-01'),
+        make('b', '2026-01-03'),
+        make('c', '2026-01-03'),
+      ]);
+      expect(sorted.map(o => o.id)).toEqual(['c', 'b', 'a']);
     });
   });
 });

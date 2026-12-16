@@ -50,7 +50,7 @@ export function InventoryDialog({ visible, onHide, item, mode }: InventoryDialog
   }, [item, mode, visible]);
 
   const handleSubmit = () => {
-    if (!formData.species || !formData.dimensions || formData.quantity <= 0 || formData.cost <= 0) {
+    if (!formData.species || !formData.dimensions || (mode === 'add' ? formData.quantity <= 0 : formData.quantity < 0) || formData.cost <= 0) {
       alert('Please fill in all required fields with valid values.');
       return;
     }
