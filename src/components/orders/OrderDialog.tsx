@@ -11,16 +11,15 @@ import { useInventory } from '@/hooks/useInventory';
 import { useOrders } from '@/hooks/useOrders';
 import type { InventoryItem } from '@/types/inventory';
 import type { OrderItem } from '@/types/order';
+import { localDateString } from '@/utils';
 
 interface OrderDialogProps {
   visible: boolean;
   onHide: () => void;
 }
 
-const today = () => new Date().toISOString().split('T')[0];
-
-const itemLabel = (item: InventoryItem) =>
-  `${item.species.name} ${item.dimensions} (${item.quantity} in stock)`;
+const itemLabel = (item: InventoryItem, left: number) =>
+  `${item.species.name} ${item.dimensions} (${left} in stock)`;
 
 /** Remounts the form (and so clears it) every time the dialog is opened. */
 export function OrderDialog(props: OrderDialogProps) {
@@ -73,7 +72,7 @@ function OrderDialogBody({ visible, onHide }: OrderDialogProps) {
       customer: customer.trim(),
       items: lines,
       total,
-      date: today(),
+      date: localDateString(),
       status: 'pending',
       notes: notes.trim() || undefined,
     });
@@ -122,9 +121,9 @@ function OrderDialogBody({ visible, onHide }: OrderDialogProps) {
               options={options}
               optionValue="id"
               optionLabel="dimensions"
-              itemTemplate={(item: InventoryItem) => itemLabel(item)}
+              itemTemplate={(item: InventoryItem) => itemLabel(item, available(item))}
               valueTemplate={(item: InventoryItem | null) =>
-                item ? itemLabel(item) : 'Pick an item'
+                item ? itemLabel(item, available(item)) : 'Pick an item'
               }
               placeholder="Pick an item"
               className="w-full"

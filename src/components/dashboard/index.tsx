@@ -4,7 +4,8 @@ import React from 'react';
 import { Card } from 'primereact/card';
 import { useInventory } from '@/hooks/useInventory';
 import { useProjects } from '@/hooks/useProjects';
-import { useOrders } from '@/hooks/useOrders';
+import { newestFirst, useOrders } from '@/hooks/useOrders';
+import { formatMoney } from '@/utils';
 
 export function DashboardOverview() {
   const { inventory } = useInventory();
@@ -87,7 +88,7 @@ export function DashboardOverview() {
             Recent Orders
           </h3>
           <div className="space-y-4">
-            {orders.slice(0, 3).map(order => (
+            {newestFirst(orders).slice(0, 3).map(order => (
               <div
                 key={order.id}
                 className="flex justify-between items-center p-4 bg-white/5 rounded-lg border border-white/10 hover:bg-white/10 transition-all duration-200"
@@ -100,7 +101,7 @@ export function DashboardOverview() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-amber-100 font-medium">${order.total}</div>
+                  <div className="text-amber-100 font-medium">{formatMoney(order.total)}</div>
                   <div
                     className={`text-sm font-semibold ${
                       order.status === 'completed' ? 'text-green-400' : 'text-yellow-400'

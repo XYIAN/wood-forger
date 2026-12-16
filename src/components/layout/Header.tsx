@@ -1,13 +1,27 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 export function Header() {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
+  // The menu is open only on the page it was opened on, so any navigation (links, the logo, the
+  // browser's Back button) closes it without an effect.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const menuOpen = openOn === pathname;
+  const navRef = useRef<HTMLElement>(null);
+
+  const closeMenu = (returnFocus: boolean) => {
+    setOpenOn(null);
+    if (returnFocus) document.getElementById('mobile-menu-button')?.focus();
+  };
+
+  // Move focus to the first item when the menu opens.
+  useEffect(() => {
+    if (menuOpen) navRef.current?.querySelector<HTMLElement>('a')?.focus();
+  }, [menuOpen]);
 
   const navItems = [
     { href: '/', label: 'Home', icon: 'pi pi-home' },
@@ -18,7 +32,12 @@ export function Header() {
   ];
 
   return (
-    <header className="bg-white/10 backdrop-blur-lg border-b border-white/20 sticky top-0 z-50">
+    <header
+      className="bg-white/10 backdrop-blur-lg border-b border-white/20 sticky top-0 z-50"
+      onKeyDown={event => {
+        if (event.key === 'Escape' && menuOpen) closeMenu(true);
+      }}
+    >
       <div className="max-w-4xl mx-auto px-4 py-3">
         <div className="flex items-center justify-between">
           <Link
@@ -39,23 +58,32 @@ export function Header() {
             ))}
           </nav>
           <Button
+            id="mobile-menu-button"
             icon={menuOpen ? 'pi pi-times' : 'pi pi-bars'}
             className="p-button-text md:hidden"
             aria-label="Menu"
             aria-expanded={menuOpen}
-            aria-controls="mobile-nav"
-            onClick={() => setMenuOpen(open => !open)}
+            aria-controls={menuOpen ? 'mobile-nav' : undefined}
+            onClick={() => (menuOpen ? closeMenu(true) : setOpenOn(pathname))}
           />
         </div>
         {menuOpen && (
-          <nav id="mobile-nav" aria-label="Mobile" className="md:hidden mt-3 flex flex-col gap-1">
+          <nav
+            id="mobile-nav"
+            ref={navRef}
+            aria-label="Mobile"
+            className="md:hidden mt-3 flex flex-col gap-1"
+          >
             {navItems.map(item => (
-              <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>
-                <Button
-                  label={item.label}
-                  icon={item.icon}
-                  className={`p-button-text w-full justify-start ${pathname === item.href ? 'p-button-raised' : ''}`}
-                />
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => closeMenu(false)}
+                aria-current={pathname === item.href ? 'page' : undefined}
+                className={`p-button p-component p-button-text w-full ${pathname === item.href ? 'p-button-raised' : ''}`}
+              >
+                <span className={`p-button-icon p-c p-button-icon-left ${item.icon}`} />
+                <span className="p-button-label p-c">{item.label}</span>
               </Link>
             ))}
           </nav>

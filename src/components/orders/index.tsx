@@ -4,7 +4,8 @@ import React, { useState } from 'react';
 import { Card } from 'primereact/card';
 import { Button } from 'primereact/button';
 import { Tag } from 'primereact/tag';
-import { useOrders } from '@/hooks/useOrders';
+import { newestFirst, useOrders } from '@/hooks/useOrders';
+import { formatMoney } from '@/utils';
 import type { Order } from '@/types/order';
 import { OrderDialog } from './OrderDialog';
 import { OrderDetailsDialog } from './OrderDetailsDialog';
@@ -46,7 +47,7 @@ export function OrderManager() {
       </div>
 
       <div className="space-y-4">
-        {orders.map(order => (
+        {newestFirst(orders).map(order => (
           <Card
             key={order.id}
             className="bg-white/10 backdrop-blur-lg border-none shadow-2xl border border-white/20 hover:bg-white/15 transition-all duration-300"
@@ -63,7 +64,7 @@ export function OrderManager() {
                 </div>
                 <div className="flex flex-wrap gap-4 text-sm text-amber-100/80 mb-3">
                   <span className="flex items-center gap-1">
-                    <i className="pi pi-dollar text-green-400"></i>${order.total}
+                    <i className="pi pi-dollar text-green-400"></i>{formatMoney(order.total)}
                   </span>
                   <span className="flex items-center gap-1">
                     <i className="pi pi-calendar text-amber-400"></i>

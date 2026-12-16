@@ -3,6 +3,7 @@
 import React from 'react';
 import { Dialog } from 'primereact/dialog';
 import type { Order } from '@/types/order';
+import { formatMoney } from '@/utils';
 
 interface OrderDetailsDialogProps {
   order: Order | null;
@@ -32,7 +33,7 @@ export function OrderDetailsDialog({ order, onHide }: OrderDetailsDialogProps) {
           </div>
           <div>
             <dt className="font-medium text-amber-200">Total</dt>
-            <dd>${order.total}</dd>
+            <dd>{formatMoney(order.total)}</dd>
           </div>
           <div>
             <dt className="font-medium text-amber-200">Wood</dt>

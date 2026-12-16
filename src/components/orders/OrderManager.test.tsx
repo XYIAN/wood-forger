@@ -33,11 +33,16 @@ describe('OrderManager', () => {
     expect(screen.getByRole('alert')).toBeTruthy();
   });
 
-  it('View Details shows the order', () => {
+  it('lists the newest order first', () => {
+    render(<OrderManager />);
+    expect(screen.getAllByRole('heading', { level: 3 })[0].textContent).toBe('Robert Davis');
+  });
+
+  it('View Details shows the order (newest first, so the first one is Robert Davis)', () => {
     render(<OrderManager />);
     fireEvent.click(screen.getAllByRole('button', { name: 'View Details' })[0]);
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText(/Order for Sarah Johnson/)).toBeTruthy();
+    expect(within(dialog).getByText(/Order for Robert Davis/)).toBeTruthy();
     expect(within(dialog).getByText(/No inventory items attached/)).toBeTruthy();
   });
 
