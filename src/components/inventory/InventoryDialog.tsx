@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { InputNumber } from 'primereact/inputnumber';
@@ -16,38 +16,46 @@ interface InventoryDialogProps {
   mode: 'add' | 'edit';
 }
 
-export function InventoryDialog({ visible, onHide, item, mode }: InventoryDialogProps) {
-  const { addItem, updateItem, species } = useInventory();
-  const [formData, setFormData] = useState({
-    species: null as WoodSpecies | null,
-    dimensions: '',
-    quantity: 0,
-    cost: 0,
-    location: '',
-    notes: '',
-  });
+const emptyForm = {
+  species: null as WoodSpecies | null,
+  dimensions: '',
+  quantity: 0,
+  cost: 0,
+  location: '',
+  notes: '',
+};
 
-  useEffect(() => {
-    if (item && mode === 'edit') {
-      setFormData({
-        species: item.species,
-        dimensions: item.dimensions,
-        quantity: item.quantity,
-        cost: item.cost,
-        location: item.location || '',
-        notes: item.notes || '',
-      });
-    } else {
-      setFormData({
-        species: null,
-        dimensions: '',
-        quantity: 0,
-        cost: 0,
-        location: '',
-        notes: '',
-      });
-    }
-  }, [item, mode, visible]);
+function initialForm(item: InventoryItem | undefined, mode: 'add' | 'edit') {
+  if (item && mode === 'edit') {
+    return {
+      species: item.species as WoodSpecies | null,
+      dimensions: item.dimensions,
+      quantity: item.quantity,
+      cost: item.cost,
+      location: item.location || '',
+      notes: item.notes || '',
+    };
+  }
+  return emptyForm;
+}
+
+/**
+ * The form state starts from the props when the body mounts. The wrapper below gives the body a
+ * new key every time the dialog opens or the edited item changes, so no effect has to reset it.
+ */
+export function InventoryDialog(props: InventoryDialogProps) {
+  const { visible, mode, item } = props;
+  return (
+    <InventoryDialogBody
+      key={visible ? `${mode}:${item?.id ?? 'new'}` : 'closed'}
+      {...props}
+    />
+  );
+}
+
+function InventoryDialogBody({ visible, onHide, item, mode }: InventoryDialogProps) {
+  const { addItem, updateItem, species } = useInventory();
+  const [formData, setFormData] = useState(() => initialForm(item, mode));
 
   const handleSubmit = () => {
     if (!formData.species || !formData.dimensions || formData.quantity <= 0 || formData.cost <= 0) {
