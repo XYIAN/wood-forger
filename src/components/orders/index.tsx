@@ -1,13 +1,24 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Card } from 'primereact/card';
 import { Button } from 'primereact/button';
 import { Tag } from 'primereact/tag';
 import { useOrders } from '@/hooks/useOrders';
+import type { Order } from '@/types/order';
+import { OrderDialog } from './OrderDialog';
+import { OrderDetailsDialog } from './OrderDetailsDialog';
 
 export function OrderManager() {
-  const { orders, processOrder } = useOrders();
+  const { orders, processOrder, deleteOrder } = useOrders();
+  const [addVisible, setAddVisible] = useState(false);
+  const [viewing, setViewing] = useState<Order | null>(null);
+
+  const handleDelete = (order: Order) => {
+    if (confirm(`Are you sure you want to delete the order for ${order.customer}?`)) {
+      deleteOrder(order.id);
+    }
+  };
 
   const getStatusSeverity = (status: string) => {
     switch (status) {
@@ -26,7 +37,12 @@ export function OrderManager() {
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-semibold text-amber-200">Order Management</h2>
-        <Button label="Add Order" icon="pi pi-plus" className="p-button-success" />
+        <Button
+          label="Add Order"
+          icon="pi pi-plus"
+          className="p-button-success"
+          onClick={() => setAddVisible(true)}
+        />
       </div>
 
       <div className="space-y-4">
@@ -65,6 +81,8 @@ export function OrderManager() {
                   icon="pi pi-eye"
                   className="p-button-text p-button-sm"
                   tooltip="View Details"
+                  aria-label="View Details"
+                  onClick={() => setViewing(order)}
                 />
                 {order.status === 'pending' && (
                   <Button
@@ -72,18 +90,24 @@ export function OrderManager() {
                     className="p-button-success p-button-text p-button-sm"
                     onClick={() => processOrder(order.id)}
                     tooltip="Process Order"
+                    aria-label="Process Order"
                   />
                 )}
                 <Button
                   icon="pi pi-trash"
                   className="p-button-text p-button-danger p-button-sm"
                   tooltip="Delete"
+                  aria-label="Delete"
+                  onClick={() => handleDelete(order)}
                 />
               </div>
             </div>
           </Card>
         ))}
       </div>
+
+      <OrderDialog visible={addVisible} onHide={() => setAddVisible(false)} />
+      <OrderDetailsDialog order={viewing} onHide={() => setViewing(null)} />
     </div>
   );
 }

@@ -6,13 +6,18 @@
 
 - Data is saved to the browser's localStorage (versioned keys) and survives a reload; a "Reset sample data" button in the footer restores the sample data
 - Vitest + Testing Library tests for the store, the three hooks and the footer; GitHub Actions CI (lint, typecheck, test, build); Dependabot
-- Orders deduct their line items from inventory stock in the order hook (no screen creates such an order yet)
+- Orders: an Add Order dialog (customer, optional wood from inventory, total, notes), View Details, and Delete (with confirmation); an order's wood is taken out of inventory stock
+- Mobile navigation menu (the phone-width menu button now opens the page links)
 
 ### Changed
 
 - Next.js 15.3.5 → 16.5.1, React 19.1 → 19.3.1, ESLint 9 → 10 (native flat config), TypeScript 5 → 6.0, Node 26 pinned
 - PrimeReact 10.9.9 and PrimeIcons 7.0.0 pinned exactly; Tailwind CSS pinned to 4.1.x
 - README rewritten to describe what the app does today
+
+### Removed
+
+- The dashboard's "Profit Over Time" placeholder card ("coming soon")
 
 ### Fixed
 

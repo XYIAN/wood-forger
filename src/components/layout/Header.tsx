@@ -1,12 +1,13 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from 'primereact/button';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 export function Header() {
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const navItems = [
     { href: '/', label: 'Home', icon: 'pi pi-home' },
@@ -37,8 +38,28 @@ export function Header() {
               </Link>
             ))}
           </nav>
-          <Button icon="pi pi-bars" className="p-button-text md:hidden" aria-label="Menu" />
+          <Button
+            icon={menuOpen ? 'pi pi-times' : 'pi pi-bars'}
+            className="p-button-text md:hidden"
+            aria-label="Menu"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav"
+            onClick={() => setMenuOpen(open => !open)}
+          />
         </div>
+        {menuOpen && (
+          <nav id="mobile-nav" aria-label="Mobile" className="md:hidden mt-3 flex flex-col gap-1">
+            {navItems.map(item => (
+              <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>
+                <Button
+                  label={item.label}
+                  icon={item.icon}
+                  className={`p-button-text w-full justify-start ${pathname === item.href ? 'p-button-raised' : ''}`}
+                />
+              </Link>
+            ))}
+          </nav>
+        )}
       </div>
     </header>
   );

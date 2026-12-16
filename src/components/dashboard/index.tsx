@@ -114,20 +114,6 @@ export function DashboardOverview() {
           </div>
         </Card>
       </div>
-
-      {/* Chart Placeholder */}
-      <Card className="bg-white/10 backdrop-blur-lg border-none shadow-2xl border border-white/20">
-        <h3 className="text-xl font-semibold text-amber-200 mb-6 flex items-center gap-2">
-          <i className="pi pi-chart-line text-green-400"></i>
-          Profit Over Time
-        </h3>
-        <div className="h-64 flex items-center justify-center text-amber-100/50 bg-white/5 rounded-lg border border-white/10">
-          <div className="text-center">
-            <i className="pi pi-chart-bar text-4xl mb-2"></i>
-            <div>Chart.js integration coming soon...</div>
-          </div>
-        </div>
-      </Card>
     </div>
   );
 }
